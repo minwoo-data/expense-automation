@@ -33,7 +33,7 @@ Automatically extract structured data from receipt images using Claude AI and ge
 ### 1. Clone & Install
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/receipt-scanner.git
+git clone https://github.com/YOUR_USERNAME/expense-automation.git
 cd receipt-scanner
 ```
 
@@ -171,6 +171,8 @@ Up to 100 files per batch.
 | 500/month | ~$10–20 |
 
 Based on Claude Sonnet 4. Varies by image size and complexity.
+Design consideration: Cost-aware processing.
+The system minimizes token usage through image resizing, fallback logic, and response schema constraints.
 
 ---
 
