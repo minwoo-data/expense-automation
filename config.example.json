@@ -1,5 +1,13 @@
 {
-    "api_key": "YOUR_API_KEY_HERE",
+    "ocr": {
+        "provider_priority": ["gemini", "claude"],
+        "max_retries": 3,
+        "retry_delay": 2,
+        "circuit": {
+            "open_after_consecutive": 3,
+            "cooldown_seconds": 60
+        }
+    },
 
     "locale": {
         "country": "USA",
@@ -8,8 +16,16 @@
         "currency_symbol": "$"
     },
 
+    "gemini": {
+        "api_key": "YOUR_GEMINI_API_KEY",
+        "model": "gemini-2.5-flash",
+        "max_tokens": 1500,
+        "temperature": 0.0
+    },
+
     "claude": {
-        "model": "claude-sonnet-4-20250514",
+        "api_key": "YOUR_ANTHROPIC_API_KEY",
+        "model": "claude-haiku-4-5-20251001",
         "max_tokens": 1500,
         "temperature": 0.0
     },

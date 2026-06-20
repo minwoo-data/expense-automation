@@ -95,10 +95,9 @@ try:
 except ImportError:
     pass  # python-dotenv not required
 
-env_key = os.environ.get("ANTHROPIC_API_KEY", "")
-if config.get("api_key") == "YOUR_API_KEY_HERE" and env_key:
-    config["api_key"] = env_key
-    logger.info("API key loaded from environment variable")
+# Provider API keys are read by ReceiptProcessor from config.json
+# (gemini.api_key / claude.api_key) or, as a fallback, the GEMINI_API_KEY /
+# ANTHROPIC_API_KEY environment variables loaded above from .env.
 
 # ---------------------------------------------------------------------------
 # Initialize processor & Excel generator
