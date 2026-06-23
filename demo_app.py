@@ -102,6 +102,14 @@ def get_processor():
         _init_error = f"{os.path.basename(settings_path)} is malformed: {e}"
         return None
 
+    # Let the global key file / env override placeholder keys carried in by
+    # config.example.json — otherwise "YOUR_..." shadows the real key.
+    for prov, env_key in (("gemini", "GEMINI_API_KEY"), ("claude", "ANTHROPIC_API_KEY")):
+        section = config.setdefault(prov, {})
+        current = section.get("api_key", "") or ""
+        if (not current or current.startswith("YOUR_")) and os.environ.get(env_key):
+            section["api_key"] = os.environ[env_key]
+
     try:
         _processor = ReceiptProcessor(config)
     except ValueError:
@@ -171,7 +179,7 @@ def health():
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", "5001"))
     print("=" * 48)
-    print("  보다 (Boda) - receipt reader demo")
+    print("  Boda - receipt reader demo")
     print(f"  -> http://127.0.0.1:{port}")
     print("=" * 48)
     # Surface engine status at startup (non-fatal).
