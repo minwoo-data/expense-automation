@@ -84,7 +84,7 @@ Open `http://localhost:5000` in your browser.
 ## Project Structure
 
 ```
-receipt-scanner/
+boda/
 ├── app.py                  # Flask server (routing, security, file handling)
 ├── processor.py            # OCR orchestrator (provider fallback, parsing, validation)
 ├── providers.py            # Gemini + Claude provider calls, circuit breaker, JSON parse

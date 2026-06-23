@@ -1,5 +1,5 @@
 @echo off
-title Receipt Processor
+title Boda
 chcp 65001 >nul 2>&1
 
 REM Create folders if needed
@@ -25,7 +25,7 @@ if not errorlevel 1 (
 
 echo.
 echo ====================================================
-echo   Receipt Processor
+echo   Boda
 echo ====================================================
 echo.
 echo   Starting server...

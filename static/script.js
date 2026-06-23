@@ -1,6 +1,6 @@
 /**
  * script.js - Frontend Logic
- * Receipt Processor v1.0
+ * Boda v1.0
  *
  * Drag & Drop strategy:
  * - All child elements inside #drop-zone have pointer-events:none (set in HTML)

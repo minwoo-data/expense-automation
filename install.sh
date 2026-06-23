@@ -1,10 +1,10 @@
 #!/bin/bash
-# Receipt Processor - Installation (macOS / Linux)
+# Boda - Installation (macOS / Linux)
 
 set -e
 echo ""
 echo "===================================================="
-echo "  Receipt Processor - Installation"
+echo "  Boda - Installation"
 echo "===================================================="
 echo ""
 

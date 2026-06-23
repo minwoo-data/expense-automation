@@ -1,5 +1,5 @@
 #!/bin/bash
-# Receipt Processor - Run (macOS / Linux)
+# Boda - Run (macOS / Linux)
 
 mkdir -p uploads output logs
 
@@ -19,7 +19,7 @@ fi
 
 echo ""
 echo "===================================================="
-echo "  Receipt Processor"
+echo "  Boda"
 echo "===================================================="
 echo ""
 echo "  Starting server..."

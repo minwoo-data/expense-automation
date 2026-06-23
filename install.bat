@@ -1,6 +1,6 @@
 @echo off
 setlocal enabledelayedexpansion
-title Receipt Processor - Installation
+title Boda - Installation
 chcp 65001 >nul 2>&1
 cls
 
@@ -9,7 +9,7 @@ echo Installation started at %date% %time% > "%LOG_FILE%"
 
 echo.
 echo ====================================================
-echo   Receipt Processor - Installation
+echo   Boda - Installation
 echo ====================================================
 echo.
 

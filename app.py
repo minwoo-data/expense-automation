@@ -402,7 +402,7 @@ if __name__ == "__main__":
 
     print()
     print("=" * 52)
-    print("  Receipt Processor")
+    print("  Boda")
     print("=" * 52)
     print()
     print(f"  URL:   http://{host}:{port}")
