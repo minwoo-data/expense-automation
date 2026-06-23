@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Receipt Reader — demo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .dropping { border-color: #6366f1 !important; background: #eef2ff !important; }
+    .spin { animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+
+  <header class="bg-white border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+      <div>
+        <h1 class="text-lg font-bold">🧾 Receipt Reader</h1>
+        <p class="text-xs text-slate-500">Drop a receipt on the left — see the structured output on the right.</p>
+      </div>
+      <span class="text-xs text-slate-400">Gemini 2.5 Flash → Claude fallback</span>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+
+    <!-- ============ LEFT: drop / preview ============ -->
+    <section>
+      <div id="drop"
+           class="border-2 border-dashed border-slate-300 rounded-2xl bg-white p-8 text-center cursor-pointer transition-colors hover:border-indigo-400 hover:bg-indigo-50/40">
+        <input id="file" type="file" accept=".jpg,.jpeg,.png,.pdf,.webp" class="hidden" />
+        <div id="placeholder">
+          <div class="text-5xl mb-3">📥</div>
+          <p class="font-medium">Drag &amp; drop a receipt here</p>
+          <p class="text-xs text-slate-400 mt-1">or click to choose — JPG, PNG, PDF, WEBP (max 15 MB)</p>
+        </div>
+        <img id="preview" class="hidden mx-auto max-h-[60vh] rounded-lg shadow" alt="receipt preview" />
+      </div>
+      <div id="filemeta" class="hidden mt-3 text-xs text-slate-500 text-center"></div>
+      <button id="clear"
+              class="hidden mt-3 mx-auto block text-xs text-slate-500 underline hover:text-slate-700">
+        clear &amp; choose another
+      </button>
+    </section>
+
+    <!-- ============ RIGHT: result ============ -->
+    <section>
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 min-h-[200px]">
+        <!-- idle -->
+        <div id="idle" class="text-center text-slate-400 py-16">
+          <div class="text-4xl mb-3">👉</div>
+          <p class="text-sm">The model's reading of your receipt will appear here.</p>
+        </div>
+
+        <!-- loading -->
+        <div id="loading" class="hidden text-center text-slate-500 py-16">
+          <svg class="spin w-8 h-8 mx-auto mb-3 text-indigo-500" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" class="opacity-25"/>
+            <path d="M4 12a8 8 0 018-8" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+          <p class="text-sm">Reading the receipt…</p>
+        </div>
+
+        <!-- error -->
+        <div id="error" class="hidden">
+          <div class="rounded-lg bg-red-50 border border-red-200 text-red-700 p-4 text-sm">
+            <p class="font-semibold mb-1">Couldn't read it</p>
+            <p id="error-msg"></p>
+          </div>
+        </div>
+
+        <!-- result -->
+        <div id="result" class="hidden">
+          <div class="flex items-center gap-2 mb-4 flex-wrap">
+            <span class="text-sm font-semibold">Structured output</span>
+            <span id="confidence-badge" class="text-xs px-2 py-0.5 rounded-full"></span>
+            <span id="review-badge" class="hidden text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">⚠ needs review</span>
+          </div>
+          <table class="w-full text-sm">
+            <tbody id="fields"></tbody>
+          </table>
+
+          <details class="mt-5 group">
+            <summary class="text-xs text-slate-400 cursor-pointer hover:text-slate-600 select-none">raw JSON</summary>
+            <pre id="raw" class="mt-2 text-xs bg-slate-900 text-slate-100 rounded-lg p-3 overflow-x-auto"></pre>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="max-w-6xl mx-auto px-4 pb-8 text-center text-xs text-slate-400">
+    Reuses the same engine as the full app (<code>processor.py</code>). No data is stored — files are processed in memory and discarded.
+  </footer>
+
+  <script>
+    const drop = document.getElementById('drop');
+    const fileInput = document.getElementById('file');
+    const placeholder = document.getElementById('placeholder');
+    const preview = document.getElementById('preview');
+    const filemeta = document.getElementById('filemeta');
+    const clearBtn = document.getElementById('clear');
+
+    const panels = {
+      idle: document.getElementById('idle'),
+      loading: document.getElementById('loading'),
+      error: document.getElementById('error'),
+      result: document.getElementById('result'),
+    };
+    function show(name) {
+      for (const k in panels) panels[k].classList.toggle('hidden', k !== name);
+    }
+
+    // ---- drag & drop wiring ----
+    drop.addEventListener('click', () => fileInput.click());
+    ['dragenter', 'dragover'].forEach(ev =>
+      drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('dropping'); }));
+    ['dragleave', 'drop'].forEach(ev =>
+      drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('dropping'); }));
+    drop.addEventListener('drop', e => {
+      if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+    });
+    fileInput.addEventListener('change', e => {
+      if (e.target.files.length) handleFile(e.target.files[0]);
+    });
+    clearBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      reset();
+    });
+
+    function reset() {
+      fileInput.value = '';
+      preview.classList.add('hidden');
+      placeholder.classList.remove('hidden');
+      filemeta.classList.add('hidden');
+      clearBtn.classList.add('hidden');
+      show('idle');
+    }
+
+    function handleFile(file) {
+      // preview (images only; PDFs just show meta)
+      if (file.type.startsWith('image/')) {
+        preview.src = URL.createObjectURL(file);
+        preview.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+      } else {
+        preview.classList.add('hidden');
+        placeholder.classList.remove('hidden');
+      }
+      filemeta.textContent = `${file.name} · ${(file.size / 1024).toFixed(0)} KB`;
+      filemeta.classList.remove('hidden');
+      clearBtn.classList.remove('hidden');
+      upload(file);
+    }
+
+    async function upload(file) {
+      show('loading');
+      const fd = new FormData();
+      fd.append('file', file);
+      try {
+        const res = await fetch('/api/read', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (!data.success) return fail(data.error || 'Unknown error');
+        render(data);
+      } catch (err) {
+        fail(err.message || 'Network error');
+      }
+    }
+
+    function fail(msg) {
+      document.getElementById('error-msg').textContent = msg;
+      show('error');
+    }
+
+    function fmtKey(k) {
+      return k.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+    }
+
+    function render(data) {
+      // confidence badge
+      const conf = typeof data.confidence === 'number' ? Math.round(data.confidence * 100) : null;
+      const badge = document.getElementById('confidence-badge');
+      if (conf !== null) {
+        badge.textContent = `confidence ${conf}%`;
+        const cls = conf >= 95 ? 'bg-green-100 text-green-700'
+                  : conf >= 85 ? 'bg-amber-100 text-amber-700'
+                  : 'bg-red-100 text-red-700';
+        badge.className = 'text-xs px-2 py-0.5 rounded-full ' + cls;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+      document.getElementById('review-badge').classList.toggle('hidden', !data.needs_review);
+
+      // field table from data.data (fall back to whole object)
+      const fields = data.data && typeof data.data === 'object' ? data.data : data;
+      const tbody = document.getElementById('fields');
+      tbody.innerHTML = '';
+      for (const [k, v] of Object.entries(fields)) {
+        if (v === null || v === '' || typeof v === 'object') continue;
+        const tr = document.createElement('tr');
+        tr.className = 'border-b border-slate-100 last:border-0';
+        tr.innerHTML =
+          `<td class="py-1.5 pr-4 text-slate-400 align-top whitespace-nowrap">${fmtKey(k)}</td>` +
+          `<td class="py-1.5 font-medium text-right">${String(v)}</td>`;
+        tbody.appendChild(tr);
+      }
+
+      document.getElementById('raw').textContent = JSON.stringify(data, null, 2);
+      show('result');
+    }
+  </script>
+</body>
+</html>
