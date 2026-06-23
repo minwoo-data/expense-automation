@@ -1,5 +1,5 @@
 """
-demo_app.py - Minimal "Receipt Reader" demo (split-pane UI).
+demo_app.py - 보다 (Boda): minimal receipt-reading demo (split-pane UI).
 
 A tiny showcase of the OCR -> structured-output engine that already powers
 this repo. Drop a receipt on the left, see how the model read it on the right.
@@ -17,7 +17,7 @@ Run:
 
 API key — pick ONE (checked in this order):
   1. A user-global file (keeps the secret out of the repo entirely):
-         ~/.config/receipt-reader/config.json
+         ~/.config/boda/config.json
          { "gemini_api_key": "...", "anthropic_api_key": "..." }
   2. GEMINI_API_KEY / ANTHROPIC_API_KEY in the environment (or a local .env).
   3. config.json in the project (copy from config.example.json).
@@ -39,7 +39,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CONFIG_PATH = os.path.join(BASE_DIR, "config.json")
 CONFIG_EXAMPLE_PATH = os.path.join(BASE_DIR, "config.example.json")
 USER_KEY_PATH = os.path.join(
-    os.path.expanduser("~"), ".config", "receipt-reader", "config.json"
+    os.path.expanduser("~"), ".config", "boda", "config.json"
 )
 ALLOWED_EXTENSIONS = {"jpg", "jpeg", "png", "pdf", "webp"}
 MAX_FILE_BYTES = 15 * 1024 * 1024  # 15 MB
@@ -54,7 +54,7 @@ except Exception:
 
 
 def _load_user_global_keys():
-    """Load API keys from ~/.config/receipt-reader/config.json into the
+    """Load API keys from ~/.config/boda/config.json into the
     environment (without overriding keys already set there). This keeps the
     secret outside the project directory and reusable across clones."""
     try:
@@ -171,7 +171,7 @@ def health():
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", "5001"))
     print("=" * 48)
-    print("  Receipt Reader demo")
+    print("  보다 (Boda) - receipt reader demo")
     print(f"  -> http://127.0.0.1:{port}")
     print("=" * 48)
     # Surface engine status at startup (non-fatal).

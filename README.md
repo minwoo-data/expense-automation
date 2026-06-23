@@ -1,4 +1,6 @@
-# Receipt Scanner
+# 보다 (Boda)
+
+> **보다** — Korean for *"to see."* A vision model sees your receipts and turns them into structured data.
 
 Automatically extract structured data from receipt images using a multi-provider vision OCR engine (Gemini 2.5 Flash primary, Claude fallback) and generate formatted Excel reports.
 
@@ -33,8 +35,8 @@ Automatically extract structured data from receipt images using a multi-provider
 ### 1. Clone & Install
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/expense-automation.git
-cd receipt-scanner
+git clone https://github.com/minwoo-data/boda.git
+cd boda
 ```
 
 **Windows:**

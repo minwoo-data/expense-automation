@@ -1,4 +1,4 @@
-# Receipt Reader — live demo
+# 보다 (Boda) — live demo
 
 A tiny split-pane web demo of this repo's OCR → structured-output engine.
 **Drop a receipt on the left, see how the model read it on the right.**
@@ -12,8 +12,8 @@ in `app.py`; this demo is `demo_app.py`.
 ## 1. Install
 
 ```bash
-git clone https://github.com/minwoo-data/expense-automation.git
-cd expense-automation
+git clone https://github.com/minwoo-data/boda.git
+cd boda
 pip install -r requirements.txt
 ```
 
@@ -24,7 +24,7 @@ The demo looks for a key in three places, in this order. **Pick one.**
 **(Recommended) A user-global file — keeps the secret out of the repo entirely:**
 
 ```
-~/.config/receipt-reader/config.json        (Windows: C:\Users\<you>\.config\receipt-reader\config.json)
+~/.config/boda/config.json        (Windows: C:\Users\<you>\.config\boda\config.json)
 ```
 ```json
 { "gemini_api_key": "PASTE_YOUR_GEMINI_KEY", "anthropic_api_key": "" }
